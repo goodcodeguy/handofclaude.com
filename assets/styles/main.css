@@ -49,9 +49,12 @@ button { font-family: inherit; }
   min-height: var(--header-h);
 }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; color: var(--fg); white-space: nowrap; }
-.brand__mark { width: 36px; height: 36px; image-rendering: pixelated; transform-origin: 0 100%; transition: transform .3s ease; }
-/* The mark is the corner of a wheel whose hub sits at its bottom-left: hover turns it on that hub. */
-.brand:hover .brand__mark { transform: rotate(-15deg); }
+.brand__mark { flex: none; width: 32px; height: 32px; overflow: hidden; shape-rendering: crispEdges; }
+/* The mark is a strip of frames of the wheel turning one tooth; step through them on hover.
+   Paused rather than removed when the pointer leaves, so the wheel stops where it is. */
+.brand__cog { animation: cog-turn .7s steps(10) infinite paused; }
+.brand:hover .brand__cog, .brand:focus-visible .brand__cog { animation-play-state: running; }
+@keyframes cog-turn { to { transform: translateX(-320px); } }
 .brand__hl { background: var(--accent); color: var(--on-accent); padding: 0 4px; }
 .brand__slash { color: var(--accent-2); }
 .site-nav { display: flex; align-items: center; gap: 28px; font-family: var(--font-mono); font-size: 14px; }
@@ -274,7 +277,6 @@ button { font-family: inherit; }
   .site-header__inner { padding-top: 10px; padding-bottom: 10px; }
   .site-nav { gap: 16px; font-size: 13px; }
   .brand { font-size: 17px; gap: 10px; }
-  .brand__mark { width: 30px; height: 30px; }
   .hero__inner { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 56px; }
   .page-head__inner { padding-top: 48px; padding-bottom: 48px; }
   .hero__lead, .page-head__lead { font-size: 19px; }

@@ -2,13 +2,13 @@
 {{ $entries := (where site.RegularPages "Type" "entries").ByDate.Reverse }}
 <section class="hero">
   <div class="container hero__inner">
-    <h1 class="hero__title">Claude, minus<br>the <span class="hl">hype</span>.</h1>
+    <h1 class="hero__title">Learning to work<br>with <span class="hl">Claude</span>.</h1>
     <p class="hero__lead">{{ site.Params.description }}</p>
     <div class="hero__side">
       {{ with index $entries 0 }}
       <a class="btn" href="{{ .RelPermalink }}">Read the latest <span class="btn__arr" aria-hidden="true">→</span></a>
       {{ end }}
-      <p class="note">// A working engineer's journal: what's real, what isn't, and how I actually use it.</p>
+      <p class="note">// Written by a software engineer, mostly for other engineers.</p>
     </div>
   </div>
 </section>

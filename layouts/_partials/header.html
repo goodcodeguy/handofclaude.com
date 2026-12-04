@@ -1,7 +1,7 @@
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="brand" href="{{ "/" | relURL }}" aria-label="{{ site.Title }} — home">
-      <img class="brand__mark" src="{{ "img/g/logo_cog.svg" | relURL }}" alt="" width="36" height="36">
+      {{ partial "logo-mark.html" . }}
       <span>hand<span class="brand__slash">/</span>of<span class="brand__slash">/</span><span class="brand__hl">claude</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
