@@ -1,7 +1,9 @@
 {{ define "main" }}
-    <h1>{{ .Title }}</h1>
-    {{ .Content }}
-    {{ range .Pages }}
-        <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-    {{ end }}
+{{ partial "page-head.html" (dict "page" . "title" .Title "lead" .Description) }}
+<section class="section">
+  <div class="container">
+    {{ with .Content }}<div class="prose" style="margin-bottom:40px">{{ . }}</div>{{ end }}
+    {{ partial "entry-list.html" .Pages.ByDate.Reverse }}
+  </div>
+</section>
 {{ end }}

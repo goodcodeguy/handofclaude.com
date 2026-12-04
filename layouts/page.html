@@ -1,19 +1,4 @@
 {{ define "main" }}
-    <div class="page">
-        <header class="page-header">
-            <h1 class="page-title">{{ .Title }}</h1>
-
-            {{ if .Date }}
-                <div class="page-meta">
-                    <time class="page-date" datetime="{{ .Date.Format "2006-01-02" }}">
-                        Last updated {{ .Date.Format "January 2, 2006" }}
-                    </time>
-                </div>
-            {{ end }}
-        </header>
-
-        <div class="page-content">
-            {{ .Content }}
-        </div>
-    </div>
+{{ partial "page-head.html" (dict "page" . "title" .Title "highlight" .Params.highlight "lead" (.Params.lead | default .Description)) }}
+{{ partial "article-body.html" (dict "page" .) }}
 {{ end }}

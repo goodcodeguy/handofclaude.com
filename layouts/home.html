@@ -1,36 +1,27 @@
 {{ define "main" }}
-    <div class="home">
-
-        <section class="journal-entries">
-            {{ $entries := where .Site.RegularPages "Type" "entries" }}
-            {{ range first 10 $entries.ByDate.Reverse }}
-                <article class="entry-preview">
-                    <div class="entry-preview-header">
-                        <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">
-                            {{ .Date.Format "Jan 2, 2006" }}
-                        </time>
-                        <h3 class="entry-title">
-                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-                        </h3>
-                    </div>
-
-                    <div class="entry-meta">
-                        {{ if .Params.tags }}
-                            <div class="entry-tags">
-                                {{ range .Params.tags }}
-                                    <span class="tag">{{ . }}</span>
-                                {{ end }}
-                            </div>
-                        {{ end }}
-                    </div>
-                </article>
-            {{ end }}
-
-            {{ if eq (len $entries) 0 }}
-                <div class="empty-state">
-                    <p>No journal entries yet. Start writing!</p>
-                </div>
-            {{ end }}
-        </section>
+{{ $entries := (where site.RegularPages "Type" "entries").ByDate.Reverse }}
+<section class="hero">
+  <div class="container hero__inner">
+    <h1 class="hero__title">Learning to work<br>with <span class="hl">Claude</span>.</h1>
+    <p class="hero__lead">{{ site.Params.description }}</p>
+    <div class="hero__side">
+      {{ with index $entries 0 }}
+      <a class="btn" href="{{ .RelPermalink }}">Read the latest <span class="btn__arr" aria-hidden="true">→</span></a>
+      {{ end }}
+      <p class="note">// Written by a software engineer, mostly for other engineers.</p>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2 class="section__title">Entries</h2>
+      <span class="section__meta">{{ len $entries }} {{ cond (eq (len $entries) 1) "entry" "entries" }} so far</span>
+    </div>
+    {{ partial "entry-list.html" (first 10 $entries) }}
+  </div>
+</section>
+
+{{ partial "cta-band.html" . }}
 {{ end }}

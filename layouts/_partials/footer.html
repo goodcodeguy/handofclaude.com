@@ -1,11 +1,27 @@
-<footer class="footer">
-    <div class="footer-content">
-        <p class="footer-links">
-            <a href="{{ "/about/" | relURL }}">About</a>
-            <a href="{{ "/index.xml" | relURL }}">RSS</a>
-        </p>
-        <p class="footer-text">
-            © {{ now.Year }} {{ .Site.Params.author | default .Site.Title }}
-        </p>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <a class="brand" href="{{ "/" | relURL }}">{{ partial "logo-mark.html" . }}<span>hand<span class="brand__slash">/</span>of<span class="brand__slash">/</span><span class="brand__hl">claude</span></span></a>
+      <p class="site-footer__tag">// Notes on using Claude and Claude Code.</p>
+      <p class="site-footer__owner">A <a href="https://goodcodeconsulting.com/">Good Code Consulting</a> project.</p>
     </div>
+    <div class="site-footer__cols">
+      <div class="site-footer__col">
+        <span class="site-footer__h">latest</span>
+        {{ range first 4 (where site.RegularPages "Type" "entries").ByDate.Reverse }}
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ end }}
+      </div>
+      <div class="site-footer__col">
+        <span class="site-footer__h">site</span>
+        {{ range site.Menus.main }}<a href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end }}
+        <a href="{{ "index.xml" | relURL }}">RSS feed</a>
+        <a href="https://goodcodeconsulting.com/">goodcodeconsulting.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="container site-footer__legal">
+    <span>© {{ now.Year }} Good Code Consulting, LLC.</span>
+    <p>An independent publication, not affiliated with or endorsed by Anthropic. “Claude” is a trademark of Anthropic.</p>
+  </div>
 </footer>

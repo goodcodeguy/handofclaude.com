@@ -1,44 +1,36 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode | default "en" }}">
+<html lang="{{ site.Language.Lang | default "en" }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+    {{- /* Description, canonical link, feed discovery and share cards. */}}
     {{ partial "meta.html" . }}
+    <meta name="theme-color" content="#f2f1ec">
 
-    <!-- CSS: one bundle, minified and fingerprinted, so a changed stylesheet
-         gets a new URL. The deploy caches static files for a year, so a fixed
-         name kept returning readers on the old styles. syntax.css holds the
-         code colours: hugo gen chromastyles --style=monokai -->
-    {{- $css := slice (resources.Get "styles/base.css") (resources.Get "styles/syntax.css") (resources.Get "styles/main.css") | resources.Concat "styles/site.css" | resources.Minify | resources.Fingerprint }}
-    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+    <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="{{ "img/g/logo_cog.svg" | relURL }}">
+    <link rel="apple-touch-icon" href="{{ "img/g/logo_cog_180.png" | relURL }}">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/img/g/logo_hand.png">
-
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    {{/* Fingerprinted: the deploy caches CSS/JS for a year, so file names must change with content. */}}
+    {{ $css := slice (resources.Get "styles/tokens.css") (resources.Get "styles/syntax.css") (resources.Get "styles/main.css") | resources.Concat "styles/site.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 </head>
 <body>
-<div class="page-border"></div>
-<div class="container-wrapper">
-    <div class="container">
-        {{ partial "header.html" . }}
+    <a class="skip-link" href="#main">Skip to content</a>
+    {{ partial "header.html" . }}
 
-        <div class="header-border"></div>
+    <main class="main" id="main">
+        {{ block "main" . }}{{ end }}
+    </main>
 
-        <main class="main">
-            {{ block "main" . }}{{ end }}
-        </main>
+    {{ partial "footer.html" . }}
 
-        {{ partial "footer.html" . }}
-    </div>
-</div>
-
-<!-- JavaScript -->
-{{- $js := resources.Get "scripts/main.js" | resources.Minify | resources.Fingerprint }}
-<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+    {{ $js := resources.Get "scripts/main.js" | minify | fingerprint }}
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </body>
 </html>

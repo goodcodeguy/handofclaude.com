@@ -1,0 +1,20 @@
+{{/* A list of entry pages, rendered as Signal rows. Pass the pages. */}}
+{{ if . }}
+<ol class="entry-list" reversed>
+  {{ range . }}
+  <li>
+    <a class="entry-row" href="{{ .RelPermalink }}">
+      {{ if .Date.IsZero }}<span class="entry-row__date">{{ len .Pages }} {{ cond (eq (len .Pages) 1) "entry" "entries" }}</span>{{ else }}<time class="entry-row__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
+      <h3 class="entry-row__title">{{ .Title }}</h3>
+      <div class="entry-row__body">
+        {{ with .Params.summary }}<p class="entry-row__blurb">{{ . }}</p>{{ end }}
+        {{ with .Params.tags }}<ul class="chips" aria-label="Tags">{{ range . }}<li class="chip">{{ . }}</li>{{ end }}</ul>{{ end }}
+      </div>
+      <span class="entry-row__arr" aria-hidden="true">→</span>
+    </a>
+  </li>
+  {{ end }}
+</ol>
+{{ else }}
+<p class="empty-state">// No entries yet. Check back soon.</p>
+{{ end }}

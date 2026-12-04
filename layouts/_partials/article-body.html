@@ -1,0 +1,44 @@
+{{/*
+  Article body: the prose column, plus a sticky rail that uses the width on wide screens.
+  Pass a dict: page (required), foot (optional true for the back link + tags).
+*/}}
+{{ $p := .page }}
+{{- /* Level-2 headings in document order. With no h1 in the body, Hugo nests them under an empty root. */ -}}
+{{ $h2s := slice }}
+{{ range $p.Fragments.Headings }}{{ if eq .Level 2 }}{{ $h2s = $h2s | append . }}{{ else }}{{ range .Headings }}{{ if eq .Level 2 }}{{ $h2s = $h2s | append . }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{ $others := first 4 (where (where site.RegularPages "Type" "entries") "Permalink" "ne" $p.Permalink).ByDate.Reverse }}
+<div class="container article">
+  <div class="prose">
+    {{ $p.Content }}
+  </div>
+
+  {{ if .foot }}
+  <footer class="article__foot">
+    <a class="btn btn--outline" href="{{ "/" | relURL }}"><span class="btn__arr btn__arr--back" aria-hidden="true">←</span> all entries</a>
+    {{ with $p.Params.tags }}<ul class="chips" aria-label="Tags">{{ range . }}<li class="chip">{{ . }}</li>{{ end }}</ul>{{ end }}
+  </footer>
+  {{ end }}
+
+  <aside class="rail" aria-label="Page extras">
+    {{ if ge (len $h2s) 2 }}
+    <nav class="rail__block toc" aria-label="On this page">
+      <div class="rail__h">on this page</div>
+      <ol class="toc__list">
+        {{ range $h2s }}
+        <li><a class="toc__link" href="#{{ .ID }}">{{ .Title | safeHTML }}</a></li>
+        {{ end }}
+      </ol>
+    </nav>
+    {{ end }}
+    {{ with $others }}
+    <div class="rail__block">
+      <div class="rail__h">{{ if eq $p.Type "entries" }}more entries{{ else }}latest entries{{ end }}</div>
+      <ul class="rail__list">
+        {{ range . }}
+        <li><a class="rail__link" href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ .Title }}</span></a></li>
+        {{ end }}
+      </ul>
+    </div>
+    {{ end }}
+  </aside>
+</div>

@@ -1,241 +1,115 @@
-// Enhanced reading experience
-document.addEventListener('DOMContentLoaded', function() {
-    // Add smooth scrolling for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+// Hand of Claude — small reading enhancements. Styles live in main.css.
+(function () {
+  const prose = document.querySelector('.prose');
+  if (!prose) return;
 
-    // Add reading progress indicator for entries
-    const postContent = document.querySelector('.post-content');
-    if (postContent) {
-        createReadingProgress();
-    }
+  // Reading progress bar on entries.
+  if (document.querySelector('.meta')) {
+    const track = document.createElement('div');
+    track.className = 'reading-progress';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('div');
+    bar.className = 'reading-progress__bar';
+    track.appendChild(bar);
+    document.body.appendChild(track);
 
-    // Enhance code blocks
-    enhanceCodeBlocks();
-
-    // Add copy functionality to code blocks
-    addCopyButtons();
-});
-
-function createReadingProgress() {
-    const progressBar = document.createElement('div');
-    progressBar.className = 'reading-progress';
-    progressBar.innerHTML = '<div class="reading-progress-bar"></div>';
-
-    // Add CSS for progress bar
-    const style = document.createElement('style');
-    style.textContent = `
-        .reading-progress {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background-color: var(--steel-gray);
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        
-        .reading-progress.visible {
-            opacity: 1;
-        }
-        
-        .reading-progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, var(--blue), var(--purple));
-            width: 0%;
-            transition: width 0.1s ease;
-        }
-    `;
-    document.head.appendChild(style);
-    document.body.appendChild(progressBar);
-
-    const progressBarFill = progressBar.querySelector('.reading-progress-bar');
-
-    window.addEventListener('scroll', () => {
-        const windowHeight = window.innerHeight;
-        const documentHeight = document.documentElement.scrollHeight - windowHeight;
-        const scrollTop = window.pageYOffset;
-        const scrollPercentage = (scrollTop / documentHeight) * 100;
-
-        progressBarFill.style.width = Math.min(scrollPercentage, 100) + '%';
-
-        // Show progress bar when scrolling
-        if (scrollTop > 100) {
-            progressBar.classList.add('visible');
-        } else {
-            progressBar.classList.remove('visible');
-        }
-    });
-}
-
-// Each code block gets a small toolbar: its language and a copy button,
-// side by side so they never overlap. Styles are in styles/main.css.
-function toolbarFor(pre) {
-    let bar = pre.querySelector(':scope > .code-toolbar');
-    if (!bar) {
-        bar = document.createElement('div');
-        bar.className = 'code-toolbar';
-        pre.style.position = 'relative';
-        pre.classList.add('has-toolbar');
-        pre.appendChild(bar);
-    }
-    return bar;
-}
-
-function enhanceCodeBlocks() {
-    document.querySelectorAll('pre code').forEach(block => {
-        // Hugo writes the fence's language as data-lang; fall back to the class.
-        // [\w-]+ so "go-html-template" is not cut down to "go".
-        const lang = block.dataset.lang || ((block.className.match(/language-([\w-]+)/) || [])[1]);
-        if (!lang) return;
-        const label = document.createElement('span');
-        label.className = 'code-language';
-        label.textContent = lang;
-        toolbarFor(block.parentElement).appendChild(label);
-    });
-}
-
-function addCopyButtons() {
-    if (!navigator.clipboard) return;
-    document.querySelectorAll('pre code').forEach(block => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = 'Copy';
-        button.className = 'copy-button';
-        button.setAttribute('aria-label', 'Copy code to clipboard');
-
-        button.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(block.textContent);
-                button.textContent = 'Copied!';
-                button.classList.add('copied');
-            } catch (err) {
-                button.textContent = 'Error';
-            }
-            setTimeout(() => {
-                button.textContent = 'Copy';
-                button.classList.remove('copied');
-            }, 2000);
-        });
-
-        toolbarFor(block.parentElement).appendChild(button);
-    });
-}
-
-// Theme enhancement utilities
-function addImageLightbox() {
-    const images = document.querySelectorAll('.post-content img, .page-content img');
-
-    images.forEach(img => {
-        img.style.cursor = 'pointer';
-        img.addEventListener('click', () => {
-            createLightbox(img.src, img.alt);
-        });
-    });
-}
-
-function createLightbox(src, alt) {
-    const lightbox = document.createElement('div');
-    lightbox.className = 'lightbox';
-    lightbox.innerHTML = `
-        <div class="lightbox-content">
-            <img src="${src}" alt="${alt}">
-            <button class="lightbox-close">&times;</button>
-        </div>
-    `;
-
-    // Add lightbox styles if not already present
-    if (!document.querySelector('#lightbox-styles')) {
-        const style = document.createElement('style');
-        style.id = 'lightbox-styles';
-        style.textContent = `
-            .lightbox {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background-color: rgba(34, 34, 35, 0.95);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                z-index: 2000;
-                opacity: 0;
-                animation: fadeIn 0.3s ease forwards;
-            }
-            
-            .lightbox-content {
-                position: relative;
-                max-width: 90%;
-                max-height: 90%;
-            }
-            
-            .lightbox img {
-                max-width: 100%;
-                max-height: 100%;
-                border-radius: 0.5rem;
-            }
-            
-            .lightbox-close {
-                position: absolute;
-                top: -2rem;
-                right: -2rem;
-                background: none;
-                border: none;
-                color: var(--foreground);
-                font-size: 2rem;
-                cursor: pointer;
-                width: 3rem;
-                height: 3rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 50%;
-                background-color: var(--steel-gray);
-                transition: background-color 0.2s ease;
-            }
-            
-            .lightbox-close:hover {
-                background-color: var(--red);
-            }
-            
-            @keyframes fadeIn {
-                to { opacity: 1; }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-
-    document.body.appendChild(lightbox);
-
-    // Close lightbox functionality
-    const closeBtn = lightbox.querySelector('.lightbox-close');
-    const closeLightbox = () => {
-        lightbox.style.opacity = '0';
-        setTimeout(() => document.body.removeChild(lightbox), 300);
+    let ticking = false;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+      ticking = false;
     };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
 
-    closeBtn.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) closeLightbox();
+  // Table of contents: mark the section currently being read.
+  const tocLinks = [...document.querySelectorAll('.toc__link')];
+  const sections = tocLinks
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter(Boolean);
+  if (sections.length) {
+    let tocTicking = false;
+    const mark = () => {
+      const line = window.innerHeight * 0.3; // a heading counts once it's in the top third
+      let current = -1;
+      sections.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) current = i; });
+      tocLinks.forEach((a, i) => {
+        a.classList.toggle('is-active', i === current);
+        if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+      tocTicking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!tocTicking) { tocTicking = true; requestAnimationFrame(mark); }
+    }, { passive: true });
+    mark();
+  }
+
+  // Code blocks: a bar with the language and a copy button.
+  prose.querySelectorAll('pre > code').forEach((code) => {
+    const pre = code.parentElement;
+    let frame = pre.closest('.highlight');
+    if (!frame) {
+      frame = document.createElement('div');
+      frame.className = 'highlight';
+      pre.replaceWith(frame);
+      frame.appendChild(pre);
+    }
+
+    const bar = document.createElement('div');
+    bar.className = 'code__bar';
+    const lang = document.createElement('span');
+    lang.className = 'code__lang';
+    lang.textContent = code.dataset.lang || (code.className.match(/language-([\w-]+)/) || [])[1] || 'text';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'code__copy';
+    copy.textContent = 'copy';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        copy.textContent = 'copied';
+        copy.classList.add('is-copied');
+      } catch (err) {
+        copy.textContent = 'error';
+      }
+      setTimeout(() => { copy.textContent = 'copy'; copy.classList.remove('is-copied'); }, 2000);
     });
+    bar.append(lang, copy);
+    frame.prepend(bar);
+  });
 
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeLightbox();
+  // Click an image to see it full size.
+  prose.querySelectorAll('img').forEach((img) => {
+    img.addEventListener('click', () => {
+      const box = document.createElement('div');
+      box.className = 'lightbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', img.alt || 'Image');
+      const big = document.createElement('img');
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'lightbox__close';
+      close.setAttribute('aria-label', 'Close');
+      close.textContent = '×';
+      box.append(big, close);
+
+      const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
+      const dismiss = () => {
+        box.remove();
+        document.removeEventListener('keydown', onKey);
+        img.focus?.();
+      };
+      box.addEventListener('click', (e) => { if (e.target !== big) dismiss(); });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(box);
+      close.focus();
     });
-}
-
-// Initialize image lightbox when DOM is ready
-document.addEventListener('DOMContentLoaded', addImageLightbox);
+  });
+})();
