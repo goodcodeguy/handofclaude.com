@@ -246,7 +246,10 @@ button { font-family: inherit; }
 .site-footer { background: var(--ink); color: var(--fg-on-dark); font-family: var(--font-mono); font-size: 14px; }
 .site-footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; padding-top: 56px; padding-bottom: 40px; }
 .site-footer .brand { color: var(--fg-on-dark); }
-.site-footer__tag { margin: 14px 0 0; color: var(--fg-on-dark-muted); font-size: 13px; }
+.site-footer__tag, .site-footer__owner { margin: 14px 0 0; color: var(--fg-on-dark-muted); font-size: 13px; }
+/* The owner line, as on ai-insights.goodcodelabs.com: the company name underlined in the accent. */
+.site-footer__owner a { color: var(--fg-on-dark); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.site-footer__owner a:hover { background: var(--accent); color: var(--on-accent); }
 .site-footer__cols { display: flex; flex-wrap: wrap; gap: 64px; }
 .site-footer__col { display: flex; flex-direction: column; gap: 10px; max-width: 280px; }
 .site-footer__h { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
