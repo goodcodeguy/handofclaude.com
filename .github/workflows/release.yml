@@ -41,8 +41,10 @@ jobs:
           hugo --minify --environment production
           echo "Hugo build completed successfully"
 
-      # Only deploy on pushes to main (not on PRs)
+      # Only deploy on pushes to main. Pull requests build and stop here: every step
+      # below carries this guard, so a PR can never sync to S3 or clear CloudFront.
       - name: Configure AWS credentials using OIDC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
@@ -50,6 +52,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy to S3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "Deploying to S3 bucket: ${{ env.S3_BUCKET }}"
           aws s3 sync ./public/ s3://${{ env.S3_BUCKET }}/ \
@@ -68,7 +71,7 @@ jobs:
             --include "*.json"
 
       - name: Invalidate CloudFront cache
-        if: env.CLOUDFRONT_DISTRIBUTION_ID != ''
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFRONT_DISTRIBUTION_ID != ''
         run: |
           echo "Invalidating CloudFront distribution: ${{ env.CLOUDFRONT_DISTRIBUTION_ID }}"
           aws cloudfront create-invalidation \
@@ -77,6 +80,7 @@ jobs:
           echo "CloudFront invalidation initiated"
 
       - name: Deployment summary
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "🚀 Deployment Summary:"
           echo "✅ Hugo site built successfully"
