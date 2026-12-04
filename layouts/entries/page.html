@@ -1,33 +1,19 @@
 {{ define "main" }}
-    <article class="post">
-        <header class="post-header">
-            <h1 class="post-title">{{ .Title }}</h1>
+<article>
+  {{ partial "page-head.html" (dict "page" . "title" .Title "highlight" .Params.highlight "lead" .Params.summary "meta" true) }}
+  {{ partial "article-body.html" (dict "page" . "foot" true) }}
 
-            <div class="post-meta">
-                <time class="post-date" datetime="{{ .Date.Format "2006-01-02" }}">
-                    {{ .Date.Format "January 2, 2006" }}
-                </time>
-
-                <span class="post-reading-time">{{ .ReadingTime }} min read</span>
-
-                {{ if .Params.tags }}
-                    <div class="post-tags">
-                        {{ range .Params.tags }}
-                            <span class="tag">{{ . }}</span>
-                        {{ end }}
-                    </div>
-                {{ end }}
-            </div>
-        </header>
-
-        <div class="post-content">
-            {{ .Content }}
-        </div>
-
-        <footer class="post-footer">
-            <div class="post-actions">
-                <a href="{{ "/" | relURL }}" class="back-to-home">← Back to Home</a>
-            </div>
-        </footer>
-    </article>
+  {{ if or .PrevInSection .NextInSection }}
+  <nav class="section" aria-label="Older and newer entries"><div class="container">
+    <div class="post-nav">
+      {{ with .PrevInSection }}
+      <a class="post-nav__item" href="{{ .RelPermalink }}"><span class="post-nav__label">← older</span><span class="post-nav__t">{{ .Title }}</span></a>
+      {{ end }}
+      {{ with .NextInSection }}
+      <a class="post-nav__item post-nav__item--next" href="{{ .RelPermalink }}"><span class="post-nav__label">newer →</span><span class="post-nav__t">{{ .Title }}</span></a>
+      {{ end }}
+    </div>
+  </div></nav>
+  {{ end }}
+</article>
 {{ end }}

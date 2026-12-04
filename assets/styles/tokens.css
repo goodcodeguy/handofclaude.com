@@ -1,0 +1,48 @@
+:root {
+  /* Typography — "Signal" (shared with goodcodeconsulting.com) */
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Palette — Signal's paper & ink, with Hand of Claude's logo colours as the signals */
+  --paper: #f2f1ec;      /* page ground */
+  --ink: #161616;        /* text, rules, inverse surfaces */
+  --white: #ffffff;
+  --purple: #b084eb;     /* the hand — primary highlighter (6.4:1 with ink) */
+  --pink: #ff75b5;       /* the halo — secondary signal (7.6:1 with ink) */
+  --mint: #19f9d8;       /* code — only ever on ink */
+
+  /* Surfaces */
+  --bg: var(--paper);
+  --bg-elevated: var(--white);
+  --bg-inverse: var(--ink);
+
+  /* Foreground */
+  --fg: var(--ink);
+  --fg-muted: #3a3a36;
+  --fg-subtle: #4a4a45;   /* 8:1 on paper — safe for small mono labels */
+  --fg-on-dark: var(--paper);
+  --fg-on-dark-muted: #b8b8b0;
+
+  /* Accents */
+  --accent: var(--purple);
+  --accent-2: var(--pink);
+  --on-accent: var(--ink);
+
+  /* Lines */
+  --rule: var(--ink);
+  --rule-soft: #b5b4ac;
+  --border-on-dark: #3a3a36;
+
+  /* Effects */
+  --shadow-block: 8px 8px 0 var(--ink);
+  --focus-ring: 0 0 0 3px var(--accent), 0 0 0 4px var(--ink);
+
+  /* Layout */
+  --container: 1680px;
+  --measure: 760px;     /* prose line length: ~75 characters */
+  --rail: 280px;        /* article side column on wide screens */
+  --col-gap: clamp(48px, 6vw, 112px);
+  --gutter: clamp(20px, 4.5vw, 72px);
+  --header-h: 76px;
+}

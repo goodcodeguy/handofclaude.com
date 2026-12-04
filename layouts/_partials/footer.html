@@ -1,7 +1,25 @@
-<footer class="footer">
-    <div class="footer-content">
-        <p class="footer-text">
-            © {{ now.Year }} {{ .Site.Params.author | default .Site.Title }}
-        </p>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <a class="brand" href="{{ "/" | relURL }}"><img class="brand__mark" src="{{ "img/g/logo_cog.svg" | relURL }}" alt="" width="36" height="36"><span>hand<span class="brand__slash">/</span>of<span class="brand__slash">/</span><span class="brand__hl">claude</span></span></a>
+      <p class="site-footer__tag">// Field notes on Claude &amp; Claude Code, minus the hype.</p>
     </div>
+    <div class="site-footer__cols">
+      <div class="site-footer__col">
+        <span class="site-footer__h">latest</span>
+        {{ range first 4 (where site.RegularPages "Type" "entries").ByDate.Reverse }}
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ end }}
+      </div>
+      <div class="site-footer__col">
+        <span class="site-footer__h">site</span>
+        {{ range site.Menus.main }}<a href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end }}
+        <a href="{{ "index.xml" | relURL }}">RSS feed</a>
+      </div>
+    </div>
+  </div>
+  <div class="container site-footer__legal">
+    <span>© {{ now.Year }} {{ site.Params.author | default site.Title }}</span>
+    <p>An independent publication, not affiliated with or endorsed by Anthropic. “Claude” is a trademark of Anthropic.</p>
+  </div>
 </footer>

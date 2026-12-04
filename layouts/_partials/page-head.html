@@ -1,0 +1,33 @@
+{{/*
+  Inner-page head. Pass a dict:
+    page      — the page (required)
+    title     — headline; the last word gets the highlighter by default
+    highlight — optional word in the title to highlight instead (front matter: highlight = '...')
+    lead      — optional lead paragraph
+    meta      — optional true to show date / reading time / tags
+*/}}
+{{ $p := .page }}
+{{ $title := trim .title " " }}
+{{ $words := split $title " " }}
+{{ $n := len $words }}
+<section class="page-head">
+  <div class="container page-head__inner">
+    {{- $hlWord := .highlight -}}
+    {{- $pattern := printf `\b(%s)\b` ($hlWord | default "" | replaceRE `[.*+?^${}()|\[\]\\]` `\$0`) -}}
+    {{ if and $hlWord (findRE $pattern $title) }}
+    <h1 class="page-head__title">{{ replaceRE $pattern `<span class="hl">$1</span>` ($title | htmlEscape) 1 | safeHTML }}</h1>
+    {{ else }}
+    <h1 class="page-head__title">{{ if gt $n 1 }}{{ delimit (first (sub $n 1) $words) " " }} {{ end }}<span class="hl">{{ index $words (sub $n 1) }}</span></h1>
+    {{ end }}
+    {{ with .lead }}<p class="page-head__lead">{{ . }}</p>{{ end }}
+    {{ if .meta }}
+    <div class="meta">
+      <time class="meta__item" datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "Jan 2, 2006" }}</time>
+      <span class="meta__item">{{ $p.ReadingTime }} min read</span>
+      {{ with $p.Params.tags }}
+      <ul class="chips meta__tags" aria-label="Tags">{{ range . }}<li class="chip">{{ . }}</li>{{ end }}</ul>
+      {{ end }}
+    </div>
+    {{ end }}
+  </div>
+</section>
