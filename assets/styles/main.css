@@ -219,7 +219,7 @@ button { font-family: inherit; }
 .prose table { width: 100%; border-collapse: collapse; margin: 0 0 24px; font-size: 16px; }
 .prose th, .prose td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule-soft); }
 .prose th { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--fg); border-bottom-color: var(--rule); }
-.prose :not(pre) > code { font-family: var(--font-mono); font-size: .86em; color: var(--fg); background: var(--bg-elevated); border: 1px solid var(--rule-soft); padding: 1px 5px; }
+.prose :not(pre) > code { font-family: var(--font-mono); font-size: .86em; color: var(--fg); background: var(--bg-elevated); border: 1px solid var(--rule-soft); padding: 1px 5px; overflow-wrap: anywhere; } /* long paths and URLs break rather than widen a phone screen */
 
 /* Code — the terminal-ish panel. JS adds the bar (language + copy). */
 .prose .highlight, .prose > pre { margin: 28px 0; border: 1px solid var(--rule); box-shadow: 8px 8px 0 var(--accent); background: var(--ink); }
