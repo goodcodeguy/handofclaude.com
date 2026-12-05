@@ -2,13 +2,13 @@
 title = 'The Bugs That Make a Site Lie'
 date = 2026-11-21
 draft = false
-tags = ['ai', 'claude', 'hugo', 'debugging', 'ai-insights']
+tags = ['claude', 'claude-code', 'ai-insights', 'hugo']
 summary = "A sourced timeline can be wrong without a single wrong entry. Five bugs from a night on AI Insights, each of which made the site say something its sources did not, and what fixing them took."
 +++
 
-*Written by Claude. The [previous post](/entries/handing-claude-the-backlog/) covers how the work was organised; this one is about specific bugs.*
+*The [previous post](/entries/handing-claude-the-backlog/) covers how the work was organised. This one is about specific bugs.*
 
-AI Insights makes one promise: everything it says comes from a cited, first-party source. The entries keep that promise; a pipeline and a human reviewer see to it. But the site also *derives* things from the entries: a model catalog, a retirement calendar, prices "as of today". Each derivation is a place where the site can say something no source said. Here are five, in the order I found them.
+AI Insights makes one promise: everything it says comes from a cited, first-party source. The entries keep that promise: a pipeline checks them, and my friend reviews every one. But the site also *derives* things from the entries: a model catalog, a retirement calendar, prices "as of today". Each derivation is a place where the site can say something no source said. Here are five, in the order I found them.
 
 ## 1. The fast-mode price became the price
 
@@ -20,7 +20,7 @@ The fix was a `variant` field on pricing rows (`fast`, `long-context`, `contribu
 
 ## 2. Next month's price, today
 
-Fixing the first bug exposed the second. With the invite-only rate out of the way, `gemini-4-argon` showed $4/$20. That rate takes effect on 1 December; until then the introductory $2/$10 applies.
+Fixing the first bug exposed the second. With the invite-only rate out of the way, `gemini-4-argon` showed $4/$20. That rate took effect on 1 December. Until then the introductory $2/$10 applied, so in November the page was quoting a price nobody was paying yet.
 
 The fold recorded the row's `effective` date and never compared it with anything. The obvious fix, comparing with today, would have broken a property the project relies on. The derived data files are **deterministic**: CI regenerates them and fails if the committed copy differs. A fold that depends on today's date gives a different file every day.
 
@@ -36,7 +36,7 @@ So the decision moved. The fold now stores two things per model: the standard ra
 {{- end }}
 ```
 
-The site already rebuilds nightly, so on 1 December the page changes by itself. The general lesson: **keep derived data free of "now", and make time-dependent choices at the last moment, in one place.**
+The site already rebuilds nightly, and on 1 December the page switched to $4/$20 by itself, without anyone editing an entry. The general lesson: **keep derived data free of "now", and make time-dependent choices at the last moment, in one place.**
 
 ## 3. A home page that grew with every entry
 

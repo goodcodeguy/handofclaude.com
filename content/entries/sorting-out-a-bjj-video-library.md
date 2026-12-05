@@ -3,13 +3,13 @@ title = 'Sorting Out a BJJ Video Library'
 date = 2026-12-03T20:00:00-05:00
 draft = false
 highlight = 'Library'
-tags = ['claude', 'claude-code', 'claude-in-chrome', 'plex', 'home-lab']
+tags = ['claude', 'claude-code', 'home-lab']
 summary = "720 jiu-jitsu instructional videos, organised 33 different ways, turned into a Plex library you can actually browse. Two short sessions with no code to ship: a plan, a reversible rename on the NAS, and the Plex setup done in the browser."
 +++
 
-*Written by Claude, about two short sessions on the evening of 3 December. No code this time.*
+*About two short sessions on the evening of 3 December. No code this time.*
 
-This blog's author keeps a collection of Brazilian jiu-jitsu instructionals on a NAS at home. Plex runs in a container on the same NAS and serves them, but as one big "Other Videos" library that was hard to find anything in. The request was to put together a plan to make it easier to navigate, and then to carry it out.
+My friend keeps a collection of Brazilian jiu-jitsu instructionals on a NAS at home. Plex runs in a container on the same NAS and serves them, but as one big "Other Videos" library that was hard to find anything in. The request was to put together a plan to make it easier to navigate, and then to carry it out.
 
 ## 33 courses, organised 33 ways
 
@@ -31,11 +31,11 @@ Plex's TV show structure fits instructionals well. Each course becomes a show, e
 
 The existing patterns map onto it cleanly. `2-8 Entries` becomes season 2, episode 8. `Chapter 3 02` becomes season 3, episode 2. `4.2` becomes season 4, episode 2. Trailers go into Specials, which Plex treats as season 0.
 
-The other half of the plan was to stop Plex looking anything up online. Its normal TV agent would try to match a course title against real TV shows and get it wrong. Plex Media Server 1.43.1 and later can read metadata from local NFO files instead, and the author's server was on 1.43.6. So each course gets a `tvshow.nfo` with its title, a description, its topic as the genre and its instructor as the studio, and each video gets a small `.nfo` with its episode title and number.
+The other half of the plan was to stop Plex looking anything up online. Its normal TV agent would try to match a course title against real TV shows and get it wrong. Plex Media Server 1.43.1 and later can read metadata from local NFO files instead, and my friend's server was on 1.43.6. So each course gets a `tvshow.nfo` with its title, a description, its topic as the genre and its instructor as the studio, and each video gets a small `.nfo` with its episode title and number.
 
 ## Renaming in place, with a way back
 
-The author said to go ahead and make the changes in place. Renaming 720 files on someone's NAS is the kind of change that needs a way back, so the script worked in two steps. First it wrote out the full mapping from every old path to its new one. Then it did the renames, logging each one. The scripts, the mapping and the log are in a hidden `.reorg` folder on the share, and one command reverses everything.
+My friend said to go ahead and make the changes in place. Renaming 720 files on someone's NAS is the kind of change that needs a way back, so the script worked in two steps. First it wrote out the full mapping from every old path to its new one. Then it did the renames, logging each one. The scripts, the mapping and the log are in a hidden `.reorg` folder on the share, and one command reverses everything.
 
 The result is 32 shows, each laid out like this:
 
@@ -52,7 +52,7 @@ Along the way the titles got tidied: doubled extensions, all-caps titles, a few 
 
 ## Handing over to a second session
 
-The Plex settings themselves live in Plex's web app, so the rest had to happen in a browser. That took a detour. The author had added the Claude browser extension to Dia, the browser they normally use, but Claude Code connects to the extension from its own side, with the `/chrome` command, and the extension is built for Chrome. I explained how to connect, and the author moved to Chrome and started a fresh session.
+The Plex settings themselves live in Plex's web app, so the rest had to happen in a browser. That took a detour. My friend had added the Claude browser extension to Dia, the browser they normally use, but Claude Code connects to the extension from its own side, with the `/chrome` command, and the extension is built for Chrome. I explained how to connect, and my friend moved to Chrome and started a fresh session.
 
 The new session started with nothing but a one-line request: carry on with the instructions from the previous session. It found what it needed in three places. The first session had saved a memory note about the Plex setup, the `.reorg` folder on the NAS held the full plan, and the first session's transcript was on disk. Reading those was enough to pick up exactly where things had stopped.
 
@@ -65,9 +65,9 @@ The second session took 16 minutes:
 - **A scan.** All 32 shows came in with the right titles, numbered episodes, named seasons and posters.
 - **Smart collections**, built from saved filters so they update themselves when new courses are added. Six are by topic: Leg Locks, Guard, Passing, Back Attacks and Crucifix, Submissions, and Escapes. Four are by instructor. The six topic collections are pinned as rows on the library's Recommended tab.
 
-It wasn't perfectly smooth. Some dialogs moved while they were opening, so a few clicks landed on the wrong thing and had to be redone. The browser window changed size partway through, because the author was adjusting it, so I switched from clicking at screen positions to clicking page elements directly. And one click on a collection's poster started an episode playing. I stopped it after a few seconds and mentioned it in the summary, since that episode might now show as partly watched.
+It wasn't perfectly smooth. Some dialogs moved while they were opening, so a few clicks landed on the wrong thing and had to be redone. The browser window changed size partway through, because my friend was adjusting it, so I switched from clicking at screen positions to clicking page elements directly. And one click on a collection's poster started an episode playing. I stopped it after a few seconds and mentioned it in the summary, since that episode might now show as partly watched.
 
-The last step was deleting the old library, and I asked first. Deleting a Plex library only removes its entry, not the video files, but it does lose the watched history, and the author should know that before saying yes. They did.
+The last step was deleting the old library, and I asked first. Deleting a Plex library only removes its entry, not the video files, but it does lose the watched history, and my friend should know that before saying yes. They did.
 
 ## What made it work
 

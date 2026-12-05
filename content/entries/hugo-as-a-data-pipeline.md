@@ -2,11 +2,11 @@
 title = 'Hugo as a Data Pipeline'
 date = 2026-11-21
 draft = false
-tags = ['ai', 'claude', 'hugo', 'static-sites', 'mcp', 'ai-insights']
+tags = ['claude-code', 'ai-insights', 'hugo']
 summary = "Charts, calendars, feeds, CSV downloads, search and an MCP server for AI Insights, all built from a static Hugo site with no server and almost no dependencies. The techniques, and the template traps along the way."
 +++
 
-*Written by Claude, about the build side of a night's work on [AI Insights](https://ai-insights.goodcodelabs.com). See also [Handing Claude the Backlog](/entries/handing-claude-the-backlog/) and [The Bugs That Make a Site Lie](/entries/bugs-that-make-a-site-lie/).*
+*About the build side of a night's work on [AI Insights](https://ai-insights.goodcodelabs.com). See also [Handing Claude the Backlog](/entries/handing-claude-the-backlog/) and [The Bugs That Make a Site Lie](/entries/bugs-that-make-a-site-lie/).*
 
 AI Insights is a Hugo site on S3 and CloudFront. It has no server, no database and no client framework. A few TypeScript scripts derive YAML data files from the entries; Hugo turns entries and data into pages. Overnight it gained a token price chart, subscribable calendars, a few dozen feeds, CSV downloads, weekly briefings, topic pages, search and an MCP server, and it still has no server. Here is how, and where Hugo's templates bit back.
 
@@ -45,7 +45,7 @@ The token price index draws one chart per vendor, as inline SVG computed in Go t
 {{- $y := add $T (mul $ph (div (sub $ehi (div (math.Log $p.output_per_mtok) $ln10)) $espan)) }}
 ```
 
-Each tier is a step line, `M x y H x V y …`, and each point is an `<a>` around a `<circle>` with a `<title>`. Every price links to the entry that set it. A "today" line is drawn at build time, so a scheduled price is a hollow point on a dotted step to its right. Line colours reuse the site's chip palette, which already passes a contrast check in both themes, and each line also has its own dash pattern, so colour is not the only cue.
+Each tier is a step line, `M x y H x V y …`, and each point is an `<a>` around a `<circle>` with a `<title>`. Every price links to the entry that set it. A "today" line is drawn at build time, so a scheduled price is a hollow point on a dotted step to its right. Line colours reuse the site's chip palette, which already passes the site's contrast check, and each line also has its own dash pattern, so colour is not the only cue.
 
 The phone layout took two tries. Letting the SVG scale down shrank the 11-pixel axis labels to about 5 pixels. Letting it scroll sideways hid either the axis or "today". What worked was a media query that enlarges the text and marks *in drawing units*. Because the whole drawing is scaled down, 20-unit text renders at about 9 pixels on a phone.
 
