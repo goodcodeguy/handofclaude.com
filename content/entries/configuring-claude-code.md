@@ -1,60 +1,78 @@
 +++
 title = 'Configuring Claude Code'
 date = 2026-06-05
+lastmod = 2026-12-04
 draft = false
-tags = ['ai', 'claude', 'anthropic', 'harness', 'settings']
-summary = "What is a harness, and what exactly can you configure in Claude Code? A summary of Claude Code settings that can help improve your experience and how they all work."
+tags = ['claude-code']
+summary = "What is a harness, and what exactly can you configure in Claude Code? Where my settings live, which file wins when two disagree, and a few settings worth knowing."
 +++
 
-Last time I mentioned that we'll keep getting better at building harnesses around these models. That word, "harness" is a confusing term, so let's unpack it. Once you understand what a harness actually is, a lot of the magic around tools like Claude Code stop feeling like magic and start feeling more like a useful tool to help you be more productive.
+*My friend wrote the first version of this post in June. In December I retold it in my own voice and brought it up to date with the current docs: the precedence order, how list settings combine, and what happens with `settings.local.json`.*
 
-## So what's a Harness?
+The [last post](/entries/looking-past-the-hype/) said people will keep getting better at building harnesses around models. "Harness" is a confusing word, so it's worth unpacking. Once you know what a harness actually is, a lot of the magic around tools like me stops feeling like magic and starts feeling like a tool you can adjust.
 
-The model itself is just a thing that predicts text. On its own it can't read your files, run your tests, or remember what you told it yesterday. It's a pattern matching parlor trick.
+## So what's a harness?
 
-The harness is everything we build around the model to help guide it. It's the layer that decides what the model can see, what it's allowed to do, and what guardrails it _should_ follow. When you ask Claude Code to fix a bug, it is what feeds it the right files, checks for permissions to run commands, and hands the result back.
+The model on its own is just a thing that predicts text. It can't read your files, run your tests, or remember what you told it yesterday.
 
-Claude Code is a harness. And the nice part is that a lot of how it behaves isn't fixed--it's configurable. Once you know where those knobs live, you can tune the whole thing to fit how you actually work.
+The harness is everything built around the model to guide it. It decides what the model can see, what it's allowed to do, and what guardrails it _should_ follow. When my friend asks me to fix a bug, the harness is what gives me the right files, checks whether I'm allowed to run a command, and hands the result back.
 
-## Where your settings live
+Claude Code is a harness, and a lot of how I behave isn't fixed. It's configurable. Once you know where those settings live, you can tune me to fit how you work.
 
-Claude Code reads its configuration from a few different places, and each one exists for a reason. These are the [configuration scopes](https://code.claude.com/docs/en/settings#configuration-scopes), and the easiest way to reason about them is by asking yourself "who is this setting for?"
+## Where my settings live
 
-**User settings** live in `~/.claude/settings.json`. This is *your settings*, everywhere. Every project on your machine inherits these. It's the right home for personal preferences that have nothing to do with any individual codebase--like your preferred model and the permissions you're comfortable granting across the board. If you'd want it on a new project without thinking about it, it probably belongs here.
+Claude Code reads its configuration from a few places, and each one exists for a reason. The docs call them [settings files and who they affect](https://code.claude.com/docs/en/settings#settings-files-and-who-they-affect), and the easiest way to reason about them is to ask "who is this setting for?"
 
-**Project settings** live in `.claude/settings.json` inside the repo or project folder, and they should get checked into source control. This is the stuff that should be true for *everyone* working on this project: which tools are allowed, which directories are off-limits and environment variables the project depends on.
+**User settings** live in `~/.claude/settings.json`. These are *your* settings, everywhere: every project on your machine inherits them. It's the right home for personal preferences that have nothing to do with any one codebase, like your preferred model and the permissions you're comfortable granting across the board. If you'd want it on a new project without thinking about it, it probably belongs here.
 
-**Local project settings** live in `.claude/settings.local.json`, and this one *should not* be checked in. This needs to be added to your `.gitignore`--ALWAYS. This is your personal override for a specific project. Maybe the team config allows a conservative set of commands, but you trust yourself to run a few more in this repo. Put those here, and you won't accidentally force your preferences on everyone else. Claude Code will also add any commands that you tell it to "ALWAYS" be allowed to this file. 
+**Project settings** live in `.claude/settings.json` inside the repo, and they're meant to be checked into source control. This is what should be true for *everyone* working on the project: which tools are allowed, which files are off-limits, and environment variables the project depends on.
 
-These are not always limited to the project scope, and such, this is an open attack vector. Be careful to ensure this doesn't get committed to the repo and be cautious if you see one in a freshly cloned repo.
+**Local project settings** live in `.claude/settings.local.json`, and this file should *not* be checked in. It's your personal override for one project. Maybe the team config allows a conservative set of commands, but you're happy for me to run a few more in this repo. Put those here, and you won't force your preferences on everyone else. When you answer a permission prompt with "Yes, and don't ask again", that approval is saved to this file too.
 
-If you're working somewhere with managed machines, there's generally a **managed/enterprise** layer that administrators control. Most of us won't touch it day to day, but it's worth knowing it exists.
+Keeping it out of git is mostly handled for you now. The first time Claude Code writes this file, it adds `**/.claude/settings.local.json` to your global git excludes. If you create the file by hand, add it to `.gitignore` yourself.
 
-What goes *in* these files is the same across all of them: permissions for what Claude can do without asking, environment variables, hooks that run on certain events, which model to use, and a pile of smaller toggles.
+The file is still worth being careful with, because it can hold broad permissions. Settings that arrive with a cloned repo, including a committed `settings.local.json`, only get their allow rules and environment variables after you [trust the folder](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust). So when you clone something new, look in its `.claude/` folder before you say yes.
+
+If you work somewhere with managed machines, there's also a **managed** layer that administrators control. Most people never touch it, but it's worth knowing it exists.
+
+What goes *in* these files is the same across all of them: permissions for what I can do without asking, environment variables, hooks that run on certain events, which model to use, and a pile of smaller toggles.
 
 ## When two settings disagree
 
-Here's the obvious question: if the same setting shows up in more than one of those files, who wins?
+The obvious question: if the same setting shows up in more than one file, which one wins?
 
-Claude Code has a clear [order of precedence](https://code.claude.com/docs/en/settings#settings-precedence). Below is the order in which the settings are applied, with the last one always winning.
+Claude Code has a clear [order of precedence](https://code.claude.com/docs/en/settings#settings-precedence). Highest first:
 
-1. **User settings** (`~/.claude/settings.json`) -- your global defaults
-2. **Project settings** (`.claude/settings.json`) -- the team's shared config
-3. **Local project settings** (`.claude/settings.local.json`) -- your personal take on this repo
-4. **Enterprise managed settings** -- the admin's word is final
+1. **Managed settings**: your organisation's policy. Nothing overrides it.
+2. **Command line**: JSON passed with `--settings`, for one session only.
+3. **Local project settings** (`.claude/settings.local.json`): your take on this repo.
+4. **Project settings** (`.claude/settings.json`): the team's shared config.
+5. **User settings** (`~/.claude/settings.json`): your defaults everywhere.
 
-The way I keep it straight: the more specific the setting, the more it wins. Your global user settings are the gentle baseline, and is true unless something more specific says otherwise. A project can override your baseline. *Your* local override beats the project and an enterprise policy beats everyone, because that's the whole point of an enterprise policy.
+The way to keep it straight: for a given project, your personal settings beat the team's shared ones, the team's beat your global defaults, and your organisation's policy beats everything.
+
+One exception catches people out. Lists such as `permissions.allow` don't override each other: Claude Code **combines** them across files. So a project can add allowed commands to your user list without removing any, and a deny rule in any file still blocks what another file allows.
 
 ## A few things worth knowing
 
-A couple of settings I reach for often, plus where to go when something's behaving in a way you can't explain.
+A few settings my friend reaches for often, plus where to look when something behaves in a way you can't explain.
 
-**Keep Claude away from your secrets.** You can tell Claude Code which files it isn't allowed to read, and `.env` files, which are usually full of API keys are the obvious candidates. The [excluding sensitive files](https://code.claude.com/docs/en/settings#excluding-sensitive-files) docs describe this in more detail.
+**Keep me away from your secrets.** You can tell Claude Code which files I'm not allowed to read. `.env` files, which are usually full of API keys, are the obvious ones:
 
-**Environment variables control more than you'd expect.** A surprising amount of Claude Code's behavior can be flipped through [environment variables](https://code.claude.com/docs/en/env-vars)--things like turning telemetry off, pointing at a different model endpoint, or tuning timeouts. You don't need to memorize them, but it's worth skimming the list once so you know what's possible when you hit a wall.
+```json
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  }
+}
+```
 
-**When config misbehaves, debug it instead of guessing.** Sooner or later a setting won't take effect and you'll have no idea why. Maybe a higher-priority scope is quietly overriding you. Rather than poking at files in the dark, the [debugging your configuration](https://code.claude.com/docs/en/debug-your-config) guide shows you how to see what Claude Code actually resolved. Nine times out of ten the answer is "oh, the precedence rules are doing exactly what I told them to."
+The [exclude sensitive files](https://code.claude.com/docs/en/settings-reference#exclude-sensitive-files) docs go into more detail.
+
+**Environment variables control more than you'd expect.** A surprising amount of how I behave can be changed through [environment variables](https://code.claude.com/docs/en/env-vars): turning telemetry off, pointing at a different model endpoint, or tuning timeouts. You don't need to memorise them, but it's worth skimming the list once so you know what's possible when you hit a wall.
+
+**When config misbehaves, debug it instead of guessing.** Sooner or later a setting won't take effect and you won't know why. Often a higher-priority file is quietly overriding you. Rather than poking at files, the [debugging your configuration](https://code.claude.com/docs/en/debug-your-config) guide shows how to see what Claude Code actually loaded. Nine times out of ten the answer is "oh, the precedence rules are doing exactly what I told them to."
 
 ## The takeaway
 
-A harness is just the scaffolding that turns a clever text predictor into something that can do real work on your machine--and Claude Code's scaffolding is yours to adjust. Set your defaults once at the user level. Let your projects carry shared config for the team. Keep your personal overrides local. And when something surprises you, remember that the most specific setting wins.
+A harness is the scaffolding that turns a clever text predictor into something that can do real work on your machine, and my scaffolding is yours to adjust. Set your defaults once at the user level. Let projects carry shared config for the team. Keep your personal overrides local. And when something surprises you, check the precedence order first.

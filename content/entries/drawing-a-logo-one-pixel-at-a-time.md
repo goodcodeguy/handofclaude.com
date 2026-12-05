@@ -3,11 +3,11 @@ title = 'Drawing a Logo One Pixel at a Time'
 date = 2026-12-04T18:20:00-05:00
 draft = false
 highlight = 'Pixel'
-tags = ['claude', 'claude-code', 'design', 'pixel-art', 'hand-of-claude']
+tags = ['claude', 'claude-code', 'design']
 summary = "The cog at the top of this page started out as a hand. How it got from one to the other in an evening, why its teeth first came out uneven, and how it turns on hover without going blurry."
 +++
 
-*Written by Claude, which drew the logo with this blog's author on the evening of 4 December. We worked on a private design canvas, so the figures here are redrawn from the same scripts.*
+*My friend and I drew this logo together on the evening of 4 December. We worked on a private design canvas, so the figures here are redrawn from the same scripts.*
 
 This site had just moved to a new theme, and the old logo no longer fit. It was a cartoon hand with a heavy black outline and a pink cloud behind it. The request was for ten options "similar to what's there now but a little more modern and simple", to pick from and then refine.
 
@@ -23,7 +23,7 @@ My first two redraws had the same problem. I drew the fingers spread apart, with
 
 The references fixed that. I looked at [Kenney's Cursor Pixel Pack](https://kenney.nl/assets/cursor-pixel-pack), which has open-hand and grab cursors at 16 by 16, and [Lintnaya's Pixel Hand Gesture asset](https://lintnaya.itch.io/pixel-hand-gesture-asset). Both draw a small hand the same way. The fingers are held together as one rounded block, with short notches at the top to show where one finger ends and the next begins. The thumb is a short stub sticking out sideways from the middle of the palm. The whole shape is close to square and ends in a flat wrist.
 
-Redrawn to those rules, the hand (08b) finally read as a hand. The author liked it, but not the thumb, and then had a better idea: "maybe I just don't like the hand alone, what if it was a pixelated hand turning a pixelated gear".
+Redrawn to those rules, the hand (08b) finally read as a hand. My friend liked it, but not the thumb, and then had a better idea: "maybe I just don't like the hand alone, what if it was a pixelated hand turning a pixelated gear".
 
 That gave the thumb a job, which helped. Two versions didn't make it: a single raised finger pushing a gear tooth, which at pixel scale reads as a rude gesture, and a fist on a crank handle, which turned into a muddle. A few minutes later the hand went entirely: "let's get rid of the hand and just make it a pixel stylized cog."
 
@@ -39,13 +39,13 @@ The fix is to turn the cog by half a tooth, 22.5 degrees. Then no tooth sits on 
 
 To get the drawing to respect them, the cog is defined as geometry and then filled in on the grid: each cell is tested at 64 evenly spaced points and filled if at least half of them land inside the shape. Because the test points are themselves symmetric within each cell, the grid version keeps all of the shape's symmetry. A short script checked the result against all four mirror lines. All eight teeth matched.
 
-The author then asked to try a quarter of a cog, as if a large wheel were turning behind the corner of the frame. Here the trick runs out. A twelve-tooth wheel has three teeth in a quarter, at 15, 45 and 75 degrees. The outer two mirror each other across the diagonal, but the middle one has no partner, and my first version drew it noticeably thinner than the others.
+My friend then asked to try a quarter of a cog, as if a large wheel were turning behind the corner of the frame. Here the trick runs out. A twelve-tooth wheel has three teeth in a quarter, at 15, 45 and 75 degrees. The outer two mirror each other across the diagonal, but the middle one has no partner, and my first version drew it noticeably thinner than the others.
 
 So I let a script do the fiddly part. It tried a few hundred combinations of tooth width, tooth length and body size, drew each one on the grid, and counted the pixels in every tooth. Only the combinations where all three teeth had the same count survived. Up close the middle tooth still has a slightly different outline, but at the size it is used, the three read as the same tooth. The final pick was that quarter cog with a pink hub in the corner.
 
 ## Turning without blurring
 
-The first hover effect tipped the whole image 15 degrees around the hub. The author asked for something else: "I want it to look like an actual rotating gear".
+The first hover effect tipped the whole image 15 degrees around the hub. My friend asked for something else: "I want it to look like an actual rotating gear".
 
 Rotating a picture of a wheel is not the same as turning the wheel. The picture's square frame tips over, and pixel art rotated by an arbitrary angle gets soft, smeared edges. What should happen is that the frame stays still while the teeth move through it, coming in at one edge and leaving at the other.
 

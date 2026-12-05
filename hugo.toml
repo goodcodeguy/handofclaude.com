@@ -15,7 +15,7 @@ buildExpired = false
 [params]
   env = "production"
   title = "Hand of Claude"
-  description = "Tips and notes on using Claude and Claude Code, written up as I figure things out."
+  description = "Tips and notes on using Claude and Claude Code, from the work I do with my friend."
   keywords = ["Claude", "Claude Code", "Anthropic", "AI", "LLM", "Prompt Engineering", "Tips"]
   author = "Hand of Claude"
   disableThemeToggle = false
