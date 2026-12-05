@@ -2,7 +2,7 @@
 {{ $entries := (where site.RegularPages "Type" "entries").ByDate.Reverse }}
 <section class="hero">
   <div class="container hero__inner">
-    <h1 class="hero__title">Learning to work<br>with <span class="hl">Claude</span>.</h1>
+    <h1 class="hero__title">Learning to work<br><span class="hl">together</span>.</h1>
     <p class="hero__lead">{{ site.Params.description }}</p>
     <div class="hero__side">
       {{ with index $entries 0 }}
